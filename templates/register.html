@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Faculty Feedback Collection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5">
+        <div class="glass-panel animate-fade-in">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h2 class="mb-1">Student Registration</h2>
+                <p class="text-white-50">Create your account to submit faculty feedback</p>
+            </div>
+
+            <!-- Error Info Box -->
+            <div id="alert-error" class="alert alert-danger d-none border-0" style="background: rgba(220, 53, 69, 0.2); color: #ff8585;">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i><span id="error-message"></span>
+            </div>
+
+            <!-- Registration Form -->
+            <form id="register-form" onsubmit="submitRegister(event)">
+                <!-- Name Input -->
+                <div class="mb-3">
+                    <label for="reg-name" class="form-label">Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text form-glass border-end-0 bg-transparent text-white-50">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="reg-name" class="form-control form-glass border-start-0" placeholder="John Doe" required>
+                    </div>
+                </div>
+
+                <!-- Email Input -->
+                <div class="mb-3">
+                    <label for="reg-email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text form-glass border-end-0 bg-transparent text-white-50">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input type="email" id="reg-email" class="form-control form-glass border-start-0" placeholder="student@university.com" required>
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div class="mb-3">
+                    <label for="reg-password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text form-glass border-end-0 bg-transparent text-white-50">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="reg-password" class="form-control form-glass border-start-0" placeholder="••••••••" required oninput="validatePasswords()">
+                    </div>
+                </div>
+
+                <!-- Confirm Password Input -->
+                <div class="mb-4">
+                    <label for="reg-confirm-password" class="form-label">Confirm Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text form-glass border-end-0 bg-transparent text-white-50">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </span>
+                        <input type="password" id="reg-confirm-password" class="form-control form-glass border-start-0" placeholder="••••••••" required oninput="validatePasswords()">
+                    </div>
+                    <div id="password-match-feedback" class="form-text small mt-1 d-none"></div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="btn-submit" class="btn btn-premium w-100 py-3">
+                    <i class="fa-solid fa-user-plus me-2"></i>Create Account
+                </button>
+            </form>
+
+            <!-- Login Prompt -->
+            <div class="text-center mt-4">
+                <span class="text-white-50">Already have an account? </span>
+                <a href="{{ url_for('auth.login_view') }}" class="text-info text-decoration-none fw-semibold">Login here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Validates password equality in real-time
+    function validatePasswords() {
+        const password = document.getElementById('reg-password').value;
+        const confirm = document.getElementById('reg-confirm-password').value;
+        const feedback = document.getElementById('password-match-feedback');
+        
+        if (!confirm) {
+            feedback.classList.add('d-none');
+            return;
+        }
+
+        feedback.classList.remove('d-none');
+        if (password === confirm) {
+            feedback.className = 'form-text small mt-1 text-success';
+            feedback.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>Passwords match';
+            return true;
+        } else {
+            feedback.className = 'form-text small mt-1 text-danger';
+            feedback.innerHTML = '<i class="fa-solid fa-circle-xmark me-1"></i>Passwords do not match';
+            return false;
+        }
+    }
+
+    // Handles registration form submission
+    async function submitRegister(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('reg-name').value;
+        const email = document.getElementById('reg-email').value;
+        const password = document.getElementById('reg-password').value;
+        const confirm_password = document.getElementById('reg-confirm-password').value;
+        
+        const btnSubmit = document.getElementById('btn-submit');
+        const errorBox = document.getElementById('alert-error');
+        const errorMessage = document.getElementById('error-message');
+
+        if (password !== confirm_password) {
+            showToast("Passwords must match.", "error");
+            return;
+        }
+
+        // Loading visual state
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Registering...';
+        errorBox.classList.add('d-none');
+
+        const result = await apiRequest('/api/register', 'POST', { name, email, password, confirm_password });
+        
+        if (result.success) {
+            showToast(result.message, 'success');
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 1500);
+        } else {
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = '<i class="fa-solid fa-user-plus me-2"></i>Create Account';
+            errorMessage.textContent = result.message;
+            errorBox.classList.remove('d-none');
+            showToast(result.message, 'error');
+        }
+    }
+</script>
+{% endblock %}

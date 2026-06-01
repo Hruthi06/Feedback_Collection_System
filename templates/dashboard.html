@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Faculty Feedback Collection System{% endblock %}
+
+{% block content %}
+<div class="row animate-fade-in">
+    <!-- Welcome Header -->
+    <div class="col-12 mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-1">Welcome back, {{ name }}!</h1>
+            <p class="text-white-50">Here is a summary of your faculty feedback activities.</p>
+        </div>
+        <a href="{{ url_for('feedback.feedback_form_view') }}" class="btn btn-accent">
+            <i class="fa-solid fa-plus me-2"></i>Give New Feedback
+        </a>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="col-md-4 mb-4">
+        <div class="glass-panel stat-card text-center d-flex flex-column align-items-center justify-content-center py-4">
+            <div class="stat-icon mb-2">
+                <i class="fa-solid fa-paper-plane"></i>
+            </div>
+            <div id="stat-submitted" class="stat-val">0</div>
+            <div class="stat-label">Feedbacks Submitted</div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="glass-panel stat-card text-center d-flex flex-column align-items-center justify-content-center py-4">
+            <div class="stat-icon mb-2" style="color: var(--rose-glow);">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div id="stat-pending" class="stat-val">0</div>
+            <div class="stat-label">Pending Faculty</div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="glass-panel stat-card text-center d-flex flex-column align-items-center justify-content-center py-4">
+            <div class="stat-icon mb-2" style="color: var(--success-glow);">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <div id="stat-completed-pct" class="stat-val">0%</div>
+            <div class="stat-label">Completion Progress</div>
+        </div>
+    </div>
+
+    <!-- History Panel -->
+    <div class="col-12">
+        <div class="glass-panel">
+            <h3 class="mb-4">
+                <i class="fa-solid fa-history me-2 text-info"></i>Your Feedback History
+            </h3>
+            
+            <!-- Loading Indicator -->
+            <div id="history-loading" class="text-center py-5">
+                <div class="spinner-border text-info" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-white-50 mt-2">Loading your submission history...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="history-empty" class="text-center py-5 d-none">
+                <i class="fa-regular fa-clipboard mb-3" style="font-size: 3rem; color: var(--text-muted);"></i>
+                <h4>No feedback submitted yet</h4>
+                <p class="text-white-50">Help us improve by evaluating your faculty members today!</p>
+                <a href="{{ url_for('feedback.feedback_form_view') }}" class="btn btn-glass mt-2">
+                    Submit First Feedback
+                </a>
+            </div>
+
+            <!-- History List -->
+            <div id="history-list" class="d-none">
+                <!-- Javascript will inject history cards here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadStats();
+        loadHistory();
+    });
+
+    async function loadStats() {
+        const res = await apiRequest('/api/student/stats');
+        if (res.success) {
+            const stats = res.data.stats;
+            document.getElementById('stat-submitted').textContent = stats.total_submitted;
+            document.getElementById('stat-pending').textContent = stats.pending;
+            
+            const total = stats.total_submitted + stats.pending;
+            const percentage = total > 0 ? Math.round((stats.total_submitted / total) * 100) : 0;
+            document.getElementById('stat-completed-pct').textContent = percentage + '%';
+        }
+    }
+
+    async function loadHistory() {
+        const res = await apiRequest('/api/student/history');
+        const loading = document.getElementById('history-loading');
+        const empty = document.getElementById('history-empty');
+        const list = document.getElementById('history-list');
+
+        loading.classList.add('d-none');
+
+        if (res.success && res.data.history.length > 0) {
+            list.innerHTML = ''; // Clear previous
+            res.data.history.forEach(item => {
+                const dateStr = new Date(item.created_at).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric'
+                });
+                
+                const card = document.createElement('div');
+                card.className = 'history-item';
+                card.innerHTML = `
+                    <div class="row align-items-center">
+                        <div class="col-md-4 mb-2 mb-md-0">
+                            <h5 class="m-0">${item.faculty_name}</h5>
+                            <span class="badge-custom badge-subject d-inline-block mt-1">${item.subject}</span>
+                        </div>
+                        <div class="col-md-5 mb-2 mb-md-0">
+                            <div class="row g-2">
+                                <div class="col-6 col-sm-4"><small class="text-white-50 d-block">Teaching</small><span class="rating-pill"><i class="fa-solid fa-star text-warning"></i> ${item.rating_teaching}</span></div>
+                                <div class="col-6 col-sm-4"><small class="text-white-50 d-block">Knowledge</small><span class="rating-pill"><i class="fa-solid fa-star text-warning"></i> ${item.rating_knowledge}</span></div>
+                                <div class="col-6 col-sm-4"><small class="text-white-50 d-block">Communication</small><span class="rating-pill"><i class="fa-solid fa-star text-warning"></i> ${item.rating_communication}</span></div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <span class="badge-custom badge-avg d-inline-block px-3 py-2">Avg: ${item.average_rating}</span>
+                            <small class="d-block text-white-50 mt-1">${dateStr}</small>
+                        </div>
+                    </div>
+                    ${item.comment ? `
+                        <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.02); border-left: 2px solid var(--accent-glow);">
+                            <small class="text-white-50 d-block mb-1">Your comments:</small>
+                            <span class="text-white-70 italic">"${item.comment}"</span>
+                        </div>
+                    ` : ''}
+                `;
+                list.appendChild(card);
+            });
+            list.classList.remove('d-none');
+        } else {
+            empty.classList.remove('d-none');
+        }
+    }
+</script>
+{% endblock %}

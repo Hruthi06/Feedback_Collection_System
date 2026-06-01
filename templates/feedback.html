@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Feedback - Faculty Feedback Collection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-md-8">
+        <div class="glass-panel">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3" style="border-bottom: 1px solid var(--glass-border);">
+                <div>
+                    <h2 class="mb-1"><i class="fa-solid fa-pen-to-square text-accent-glow me-2"></i>Faculty Feedback Form</h2>
+                    <p class="text-white-50 m-0">Provide honest evaluations to help us elevate our teaching standards.</p>
+                </div>
+                <a href="{{ url_for('feedback.dashboard_view') }}" class="btn btn-sm btn-glass">
+                    <i class="fa-solid fa-arrow-left me-1"></i>Back
+                </a>
+            </div>
+
+            <!-- Submission Form -->
+            <form id="feedback-form" onsubmit="submitFeedback(event)">
+                
+                <!-- Faculty Selection -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <label for="fb-faculty" class="form-label">Select Faculty Member</label>
+                        <select id="fb-faculty" class="form-select form-glass" required onchange="onFacultyChange()">
+                            <option value="" disabled selected>-- Loading Faculty Members --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Subject & Department</label>
+                        <div id="faculty-meta-box" class="form-control form-glass bg-transparent border-0 p-0 text-white-50 align-items-center d-flex">
+                            <span class="fst-italic"><i class="fa-solid fa-info-circle me-1 text-info"></i>Select a faculty member above</span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr style="border-top: 1px solid var(--glass-border); margin: 2rem 0;">
+
+                <h4 class="mb-4 text-white-50"><i class="fa-solid fa-star me-2 text-warning"></i>Performance Metrics</h4>
+
+                <!-- Evaluation Metrics Grid -->
+                <div class="metrics-container">
+                    
+                    <!-- 1. Teaching Quality -->
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-6">
+                            <h6 class="m-0 text-white">1. Teaching Quality</h6>
+                            <small class="text-white-50">Clarity of explanations, structure of classes, and overall teaching effectiveness.</small>
+                        </div>
+                        <div class="col-md-6 mt-2 mt-md-0">
+                            {% set metric = 'teaching' %}
+                            <div class="rating-group" id="rating-{{ metric }}">
+                                {% for score in [5, 4, 3, 2, 1] %}
+                                    <input type="radio" id="star-{{ metric }}-{{ score }}" name="rating_{{ metric }}" value="{{ score }}" class="rating-star-input" required>
+                                    <label for="star-{{ metric }}-{{ score }}" class="rating-star-label" title="{{ score }} Stars">
+                                        <i class="fa-solid fa-star"></i>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Subject Knowledge -->
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-6">
+                            <h6 class="m-0 text-white">2. Subject Knowledge</h6>
+                            <small class="text-white-50">Understanding of the material, depth of curriculum, and handling queries.</small>
+                        </div>
+                        <div class="col-md-6 mt-2 mt-md-0">
+                            {% set metric = 'knowledge' %}
+                            <div class="rating-group" id="rating-{{ metric }}">
+                                {% for score in [5, 4, 3, 2, 1] %}
+                                    <input type="radio" id="star-{{ metric }}-{{ score }}" name="rating_{{ metric }}" value="{{ score }}" class="rating-star-input" required>
+                                    <label for="star-{{ metric }}-{{ score }}" class="rating-star-label" title="{{ score }} Stars">
+                                        <i class="fa-solid fa-star"></i>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Communication Skills -->
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-6">
+                            <h6 class="m-0 text-white">3. Communication Skills</h6>
+                            <small class="text-white-50">Audibility, articulation, vocabulary, and delivery style in classroom lectures.</small>
+                        </div>
+                        <div class="col-md-6 mt-2 mt-md-0">
+                            {% set metric = 'communication' %}
+                            <div class="rating-group" id="rating-{{ metric }}">
+                                {% for score in [5, 4, 3, 2, 1] %}
+                                    <input type="radio" id="star-{{ metric }}-{{ score }}" name="rating_{{ metric }}" value="{{ score }}" class="rating-star-input" required>
+                                    <label for="star-{{ metric }}-{{ score }}" class="rating-star-label" title="{{ score }} Stars">
+                                        <i class="fa-solid fa-star"></i>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Punctuality -->
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-6">
+                            <h6 class="m-0 text-white">4. Punctuality & Time Management</h6>
+                            <small class="text-white-50">Adhering to class times, syllabus scheduling, and timely assignment reviews.</small>
+                        </div>
+                        <div class="col-md-6 mt-2 mt-md-0">
+                            {% set metric = 'punctuality' %}
+                            <div class="rating-group" id="rating-{{ metric }}">
+                                {% for score in [5, 4, 3, 2, 1] %}
+                                    <input type="radio" id="star-{{ metric }}-{{ score }}" name="rating_{{ metric }}" value="{{ score }}" class="rating-star-input" required>
+                                    <label for="star-{{ metric }}-{{ score }}" class="rating-star-label" title="{{ score }} Stars">
+                                        <i class="fa-solid fa-star"></i>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Student Interaction -->
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-6">
+                            <h6 class="m-0 text-white">5. Student Interaction & Support</h6>
+                            <small class="text-white-50">Approachability, mentorship, fairness in assessment, and encouraging students.</small>
+                        </div>
+                        <div class="col-md-6 mt-2 mt-md-0">
+                            {% set metric = 'interaction' %}
+                            <div class="rating-group" id="rating-{{ metric }}">
+                                {% for score in [5, 4, 3, 2, 1] %}
+                                    <input type="radio" id="star-{{ metric }}-{{ score }}" name="rating_{{ metric }}" value="{{ score }}" class="rating-star-input" required>
+                                    <label for="star-{{ metric }}-{{ score }}" class="rating-star-label" title="{{ score }} Stars">
+                                        <i class="fa-solid fa-star"></i>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr style="border-top: 1px solid var(--glass-border); margin: 2.5rem 0;">
+
+                <!-- Additional Comment Box -->
+                <div class="mb-4">
+                    <label for="fb-comment" class="form-label">Additional Comments / Constructive Feedback (Optional)</label>
+                    <textarea id="fb-comment" class="form-control form-glass" rows="4" placeholder="Share any specific notes, recommendations, or details about your learning experience with this faculty member..."></textarea>
+                </div>
+
+                <!-- Submit Action Button -->
+                <div class="d-flex justify-content-end gap-3 mt-5">
+                    <a href="{{ url_for('feedback.dashboard_view') }}" class="btn btn-glass">Cancel</a>
+                    <button type="submit" id="btn-submit" class="btn btn-premium px-5 py-3">
+                        <i class="fa-solid fa-paper-plane me-2"></i>Submit Feedback
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Global variable to cache loaded faculty lists
+    let facultyCache = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFacultyList();
+    });
+
+    async function loadFacultyList() {
+        const res = await apiRequest('/api/faculty/list');
+        const select = document.getElementById('fb-faculty');
+        
+        if (res.success) {
+            facultyCache = res.data.faculty;
+            select.innerHTML = '<option value="" disabled selected>-- Choose a faculty member --</option>';
+            
+            if (facultyCache.length === 0) {
+                select.innerHTML = '<option value="" disabled selected>No faculty available</option>';
+                return;
+            }
+
+            facultyCache.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.textContent = `${f.faculty_name} (${f.subject})`;
+                select.appendChild(opt);
+            });
+        } else {
+            showToast("Failed to fetch faculty list. Try reloading.", "error");
+            select.innerHTML = '<option value="" disabled selected>Error loading faculty</option>';
+        }
+    }
+
+    // Displays metadata for chosen faculty member
+    function onFacultyChange() {
+        const facultyId = parseInt(document.getElementById('fb-faculty').value);
+        const metaBox = document.getElementById('faculty-meta-box');
+        
+        const fInfo = facultyCache.find(f => f.id === facultyId);
+        
+        if (fInfo) {
+            metaBox.innerHTML = `
+                <div class="p-3 w-100 rounded" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);">
+                    <div class="row">
+                        <div class="col-6"><small class="text-white-50 d-block">Department</small><strong class="text-white">${fInfo.department}</strong></div>
+                        <div class="col-6"><small class="text-white-50 d-block">Assigned Subject</small><strong class="text-info">${fInfo.subject}</strong></div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // Submits feedback details to backend API
+    async function submitFeedback(event) {
+        event.preventDefault();
+
+        const faculty_id = document.getElementById('fb-faculty').value;
+        const comment = document.getElementById('fb-comment').value;
+
+        // Get checked star values
+        const getRatingVal = (name) => {
+            const el = document.querySelector(`input[name="rating_${name}"]:checked`);
+            return el ? parseInt(el.value) : null;
+        };
+
+        const rating_teaching = getRatingVal('teaching');
+        const rating_knowledge = getRatingVal('knowledge');
+        const rating_communication = getRatingVal('communication');
+        const rating_punctuality = getRatingVal('punctuality');
+        const rating_interaction = getRatingVal('interaction');
+
+        if (!faculty_id) {
+            showToast("Please choose a faculty member.", "error");
+            return;
+        }
+
+        if ([rating_teaching, rating_knowledge, rating_communication, rating_punctuality, rating_interaction].some(v => v === null)) {
+            showToast("Please provide ratings for all 5 metrics.", "error");
+            return;
+        }
+
+        const btnSubmit = document.getElementById('btn-submit');
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Submitting...';
+
+        const payload = {
+            faculty_id: parseInt(faculty_id),
+            rating_teaching,
+            rating_knowledge,
+            rating_communication,
+            rating_punctuality,
+            rating_interaction,
+            comment
+        };
+
+        const res = await apiRequest('/api/feedback/submit', 'POST', payload);
+        
+        if (res.success) {
+            showToast(res.message, 'success');
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 1200);
+        } else {
+            showToast(res.message, 'error');
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i>Submit Feedback';
+        }
+    }
+</script>
+{% endblock %}

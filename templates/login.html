@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Faculty Feedback Collection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5">
+        <div class="glass-panel animate-fade-in">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h2 class="mb-1">Access Portal</h2>
+                <p class="text-white-50">Log in to manage your submissions or dashboard</p>
+            </div>
+
+            <!-- Role Selector Tabs -->
+            <div class="d-flex justify-content-center auth-tabs">
+                <div id="tab-student" class="auth-tab active" onclick="switchRole('student')">
+                    <i class="fa-solid fa-user-graduate me-1"></i>Student
+                </div>
+                <div id="tab-admin" class="auth-tab" onclick="switchRole('admin')">
+                    <i class="fa-solid fa-user-tie me-1"></i>Administrator
+                </div>
+            </div>
+
+            <!-- Error Info Box -->
+            <div id="alert-error" class="alert alert-danger d-none border-0" style="background: rgba(220, 53, 69, 0.2); color: #ff8585;">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i><span id="error-message"></span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="submitLogin(event)">
+                <!-- Hidden inputs -->
+                <input type="hidden" id="login-role" value="student">
+
+                <!-- Email / Username Input -->
+                <div class="mb-3">
+                    <label id="label-email" for="login-email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text form-glass border-end-0 bg-transparent text-white-50">
+                            <i id="icon-email" class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input type="text" id="login-email" class="form-control form-glass border-start-0" placeholder="student@university.com" required>
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="login-password" class="form-label m-0">Password</label>
+                        <a href="#" class="text-info text-decoration-none small" onclick="forgotPasswordNotice()">Forgot Password?</a>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text form-glass border-end-0 bg-transparent text-white-50">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="login-password" class="form-control form-glass border-start-0" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="btn-submit" class="btn btn-premium w-100 py-3">
+                    <i class="fa-solid fa-sign-in-alt me-2"></i>Sign In
+                </button>
+            </form>
+
+            <!-- Sign Up Prompt -->
+            <div class="text-center mt-4">
+                <span class="text-white-50">Don't have an account? </span>
+                <a href="{{ url_for('auth.register_view') }}" class="text-info text-decoration-none fw-semibold">Register here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Handles switching visual states between Student and Admin logins
+    function switchRole(role) {
+        document.getElementById('login-role').value = role;
+        
+        const tabStudent = document.getElementById('tab-student');
+        const tabAdmin = document.getElementById('tab-admin');
+        const labelEmail = document.getElementById('label-email');
+        const inputEmail = document.getElementById('login-email');
+        const iconEmail = document.getElementById('icon-email');
+        const errorBox = document.getElementById('alert-error');
+        
+        errorBox.classList.add('d-none'); // Hide error when switching tabs
+
+        if (role === 'admin') {
+            tabAdmin.classList.add('active');
+            tabStudent.classList.remove('active');
+            labelEmail.textContent = 'Username';
+            inputEmail.placeholder = 'admin_user';
+            iconEmail.className = 'fa-solid fa-user';
+        } else {
+            tabStudent.classList.add('active');
+            tabAdmin.classList.remove('active');
+            labelEmail.textContent = 'Email Address';
+            inputEmail.placeholder = 'student@university.com';
+            iconEmail.className = 'fa-solid fa-envelope';
+        }
+    }
+
+    // Handles authentication API submissions
+    async function submitLogin(event) {
+        event.preventDefault();
+        
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const role = document.getElementById('login-role').value;
+        
+        const btnSubmit = document.getElementById('btn-submit');
+        const errorBox = document.getElementById('alert-error');
+        const errorMessage = document.getElementById('error-message');
+
+        // Loading visual state
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Authenticating...';
+        errorBox.classList.add('d-none');
+
+        const result = await apiRequest('/api/login', 'POST', { email, password, role });
+        
+        if (result.success) {
+            showToast(result.message, 'success');
+            setTimeout(() => {
+                window.location.href = result.data.redirect;
+            }, 1000);
+        } else {
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = '<i class="fa-solid fa-sign-in-alt me-2"></i>Sign In';
+            errorMessage.textContent = result.message;
+            errorBox.classList.remove('d-none');
+            showToast(result.message, 'error');
+        }
+    }
+
+    function forgotPasswordNotice() {
+        showToast("Password reset link is handled by admin support. Contact admin@university.edu.", "error");
+    }
+</script>
+{% endblock %}

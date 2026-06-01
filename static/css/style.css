@@ -1,0 +1,450 @@
+/* 
+  Faculty Feedback Collection System (FFCS) Custom Styling
+  Theme: Modern Deep Space Glassmorphism
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+    /* Color Palette */
+    --bg-gradient: linear-gradient(135deg, #090615 0%, #0f0c24 50%, #05040a 100%);
+    --glass-bg: rgba(255, 255, 255, 0.04);
+    --glass-bg-hover: rgba(255, 255, 255, 0.08);
+    --glass-bg-dark: rgba(10, 6, 26, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-border-focus: rgba(0, 240, 255, 0.4);
+    
+    --primary-glow: #8a2be2;
+    --accent-glow: #00f0ff;
+    --rose-glow: #ff007f;
+    --success-glow: #00ff88;
+    
+    --text-main: #f3f0ff;
+    --text-muted: #a5a1c0;
+    
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    
+    --transition-speed: 0.3s;
+}
+
+/* Global Reset & Base */
+body {
+    background: var(--bg-gradient);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Glowing background ambient lights */
+body::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+    top: 10%;
+    left: 15%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body::after {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+    bottom: 15%;
+    right: 10%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.02em;
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(10, 6, 26, 0.5);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-glow);
+}
+
+/* Glassmorphic Utilities */
+.glass-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: all var(--transition-speed) cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.glass-panel:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 40px 0 rgba(138, 43, 226, 0.15);
+}
+
+/* Navbars & Footers */
+.glass-nav {
+    background: rgba(10, 6, 26, 0.6);
+    border-bottom: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 1rem 0;
+}
+
+.navbar-brand {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    background: linear-gradient(90deg, #fff 0%, var(--accent-glow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    color: var(--text-muted) !important;
+    font-weight: 500;
+    transition: color var(--transition-speed) ease;
+    position: relative;
+    padding: 0.5rem 1rem !important;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: #fff !important;
+}
+
+.nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 1rem;
+    right: 1rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary-glow), var(--accent-glow));
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* Buttons */
+.btn-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: #fff;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0.6rem 1.5rem;
+    transition: all var(--transition-speed) ease;
+}
+
+.btn-glass:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #fff;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.btn-premium {
+    background: linear-gradient(135deg, var(--primary-glow) 0%, #5d1bb5 100%);
+    border: none;
+    color: #fff;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.7rem 1.8rem;
+    box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4);
+    transition: all var(--transition-speed) ease;
+}
+
+.btn-premium:hover {
+    background: linear-gradient(135deg, #a044ff 0%, var(--primary-glow) 100%);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(138, 43, 226, 0.6);
+}
+
+.btn-accent {
+    background: linear-gradient(135deg, var(--accent-glow) 0%, #00b0c0 100%);
+    border: none;
+    color: #0d0c15;
+    border-radius: 8px;
+    font-weight: 700;
+    padding: 0.7rem 1.8rem;
+    box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+    transition: all var(--transition-speed) ease;
+}
+
+.btn-accent:hover {
+    background: linear-gradient(135deg, #5effff 0%, var(--accent-glow) 100%);
+    color: #0d0c15;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 240, 255, 0.5);
+}
+
+/* Forms */
+.form-glass {
+    background: rgba(10, 6, 26, 0.4);
+    border: 1px solid var(--glass-border);
+    color: #fff !important;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    transition: all var(--transition-speed) ease;
+}
+
+.form-glass:focus {
+    background: rgba(10, 6, 26, 0.6);
+    border-color: var(--accent-glow);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    outline: none;
+}
+
+.form-label {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+/* Custom Select Dropdowns */
+select.form-glass option {
+    background-color: #0f0c24;
+    color: #fff;
+}
+
+/* Info & Stats Cards */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--primary-glow), var(--accent-glow));
+}
+
+.stat-val {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 2.5rem;
+    background: #fff;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+}
+
+.stat-icon {
+    font-size: 2rem;
+    opacity: 0.3;
+    color: var(--accent-glow);
+}
+
+/* Multi-step login tabs selector */
+.auth-tabs {
+    border-bottom: 1px solid var(--glass-border);
+    margin-bottom: 2rem;
+}
+
+.auth-tab {
+    cursor: pointer;
+    padding: 0.7rem 1.5rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all var(--transition-speed) ease;
+    border-bottom: 2px solid transparent;
+}
+
+.auth-tab:hover {
+    color: #fff;
+}
+
+.auth-tab.active {
+    color: var(--accent-glow);
+    border-bottom-color: var(--accent-glow);
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+}
+
+/* Star Rating Widget Styling */
+.rating-group {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 0.35rem;
+}
+
+.rating-star-input {
+    display: none;
+}
+
+.rating-star-label {
+    cursor: pointer;
+    font-size: 2rem;
+    color: rgba(255, 255, 255, 0.15);
+    transition: all 0.15s ease-in-out;
+}
+
+.rating-star-label:hover,
+.rating-star-label:hover ~ .rating-star-label,
+.rating-star-input:checked ~ .rating-star-label {
+    color: #ffb700;
+    text-shadow: 0 0 10px rgba(255, 183, 0, 0.6);
+}
+
+.rating-star-label:active {
+    transform: scale(0.9);
+}
+
+/* Custom Table Design */
+.glass-table-container {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+}
+
+.glass-table {
+    margin-bottom: 0;
+    color: var(--text-main);
+}
+
+.glass-table th {
+    background: rgba(138, 43, 226, 0.15) !important;
+    color: #fff !important;
+    border-bottom: 1px solid var(--glass-border);
+    padding: 1rem;
+    font-weight: 600;
+}
+
+.glass-table td {
+    background: rgba(255, 255, 255, 0.01) !important;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.glass-table tr:hover td {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Badge Styling */
+.badge-custom {
+    padding: 0.4em 0.8em;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.badge-avg {
+    background: rgba(138, 43, 226, 0.2);
+    border: 1px solid var(--primary-glow);
+    color: #c084fc;
+}
+
+.badge-subject {
+    background: rgba(0, 240, 255, 0.15);
+    border: 1px solid var(--accent-glow);
+    color: #a5f3fc;
+}
+
+/* Toast Overrides */
+.toast-container-custom {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1060;
+}
+
+.glass-toast {
+    background: rgba(15, 10, 36, 0.85) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.glass-toast.success {
+    border-left: 4px solid var(--success-glow) !important;
+}
+
+.glass-toast.error {
+    border-left: 4px solid var(--rose-glow) !important;
+}
+
+/* Floating Grid Items and Lists */
+.history-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    transition: all var(--transition-speed) ease;
+}
+
+.history-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(4px);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Animation declarations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom stars preview card styling on student dashboard */
+.rating-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    padding: 0.25rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+}

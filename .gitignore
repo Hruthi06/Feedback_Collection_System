@@ -1,0 +1,28 @@
+# Python bytecode/caching
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# Environment variables (secret keys)
+.env
+.flaskenv
+
+# Local database
+instance/
+*.db
+feedback.db
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

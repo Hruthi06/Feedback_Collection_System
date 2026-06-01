@@ -1,0 +1,471 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Console - Faculty Feedback Collection System{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js CDN for beautiful interactive graphs -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row animate-fade-in">
+    <!-- Header -->
+    <div class="col-12 mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center">
+        <div>
+            <h1 class="mb-1"><i class="fa-solid fa-chart-line text-accent-glow me-2"></i>Admin Metrics Control Panel</h1>
+            <p class="text-white-50 m-0">Monitor school performance metrics, audit student reviews, and export datasets.</p>
+        </div>
+        <button onclick="exportCSV()" class="btn btn-accent mt-3 mt-sm-0">
+            <i class="fa-solid fa-file-csv me-2"></i>Export Report (CSV)
+        </button>
+    </div>
+
+    <!-- Metrics Cards Row -->
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="glass-panel stat-card text-center d-flex flex-column align-items-center justify-content-center py-4">
+            <div class="stat-icon mb-1" style="color: var(--accent-glow);"><i class="fa-solid fa-user-graduate"></i></div>
+            <div id="stat-students" class="stat-val">0</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="glass-panel stat-card text-center d-flex flex-column align-items-center justify-content-center py-4">
+            <div class="stat-icon mb-1" style="color: var(--primary-glow);"><i class="fa-solid fa-comments"></i></div>
+            <div id="stat-feedback" class="stat-val">0</div>
+            <div class="stat-label">Total Feedback</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="glass-panel stat-card text-center d-flex flex-column align-items-center justify-content-center py-4">
+            <div class="stat-icon mb-1" style="color: var(--rose-glow);"><i class="fa-solid fa-user-chalkboard"></i></div>
+            <div id="stat-faculty" class="stat-val">0</div>
+            <div class="stat-label">Total Faculty</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="glass-panel stat-card text-center d-flex flex-column align-items-center justify-content-center py-4">
+            <div class="stat-icon mb-1" style="color: var(--success-glow);"><i class="fa-solid fa-star-half-stroke"></i></div>
+            <div id="stat-avg" class="stat-val">0.0</div>
+            <div class="stat-label">Average Score</div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="col-lg-8 mb-4">
+        <div class="glass-panel h-100">
+            <h4 class="mb-4 text-white-50"><i class="fa-solid fa-users-rectangle me-2 text-info"></i>Faculty Performance Comparison</h4>
+            <div style="position: relative; height: 320px; width: 100%;">
+                <canvas id="facultyChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="glass-panel h-100 d-flex flex-column">
+            <h4 class="mb-4 text-white-50"><i class="fa-solid fa-chart-pie me-2 text-warning"></i>Subject-wise Ratings</h4>
+            <div class="flex-grow-1 d-flex align-items-center justify-content-center" style="position: relative; height: 260px; width: 100%;">
+                <canvas id="subjectChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trends Chart (Full Width) -->
+    <div class="col-12 mb-4">
+        <div class="glass-panel">
+            <h4 class="mb-4 text-white-50"><i class="fa-solid fa-chart-area me-2 text-danger"></i>Monthly Feedback Submission Trends</h4>
+            <div style="position: relative; height: 220px; width: 100%;">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedbacks Audit Table -->
+    <div class="col-12">
+        <div class="glass-panel">
+            <h3 class="mb-4"><i class="fa-solid fa-list-check me-2 text-info"></i>Feedback Audit Log</h3>
+            
+            <!-- Filters Pane -->
+            <div class="row g-3 mb-4 p-3 rounded" style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border);">
+                <div class="col-md-3">
+                    <label class="form-label small">Search keyword</label>
+                    <input type="text" id="filter-search" class="form-control form-glass" placeholder="Search comment, name..." oninput="loadFeedbackList()">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Filter by Faculty</label>
+                    <select id="filter-faculty" class="form-select form-glass" onchange="loadFeedbackList()">
+                        <option value="">All Faculty</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Filter by Subject</label>
+                    <input type="text" id="filter-subject" class="form-control form-glass" placeholder="e.g. Machine Learning" oninput="loadFeedbackList()">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Min. Avg Score</label>
+                    <select id="filter-rating" class="form-select form-glass" onchange="loadFeedbackList()">
+                        <option value="">Any Rating</option>
+                        <option value="4.0">4.0 ★ & Above</option>
+                        <option value="3.0">3.0 ★ & Above</option>
+                        <option value="2.0">2.0 ★ & Above</option>
+                        <option value="1.0">1.0 ★ & Above</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Feedbacks Table -->
+            <div class="glass-table-container">
+                <table class="table glass-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Faculty</th>
+                            <th>Subject</th>
+                            <th>Ratings breakdown (T | K | C | P | I)</th>
+                            <th>Overall Avg</th>
+                            <th>Comments</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="feedback-table-body">
+                        <tr>
+                            <td colspan="7" class="text-center text-white-50 py-5">
+                                <div class="spinner-border text-info mb-2" role="status"></div>
+                                <div class="small">Querying database feedback submissions...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content form-glass border-1" style="background-color: #0f0c24; border-color: var(--glass-border);">
+            <div class="modal-header border-0">
+                <h5 class="modal-title"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Moderate Feedback</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <p>Are you sure you want to delete this feedback submission? This action is permanent and cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="btn-confirm-delete" class="btn btn-danger px-4" onclick="executeDelete()">Delete Permanently</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let activeCharts = {};
+    let targetDeleteId = null;
+    let deleteModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        deleteModalInstance = new bootstrap.Modal(document.getElementById('deleteModal'));
+        loadStats();
+        loadFacultyFilters();
+        loadAnalytics();
+        loadFeedbackList();
+    });
+
+    async function loadStats() {
+        const res = await apiRequest('/api/admin/stats');
+        if (res.success) {
+            const stats = res.data.stats;
+            document.getElementById('stat-students').textContent = stats.total_students;
+            document.getElementById('stat-feedback').textContent = stats.total_feedback;
+            document.getElementById('stat-faculty').textContent = stats.total_faculty;
+            document.getElementById('stat-avg').textContent = stats.overall_average.toFixed(1);
+        }
+    }
+
+    async function loadFacultyFilters() {
+        // Fetch student's view list or similar faculty loader
+        const res = await fetch('/api/faculty/list').then(r => r.json());
+        const select = document.getElementById('filter-faculty');
+        if (res.success) {
+            res.faculty.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.textContent = f.faculty_name;
+                select.appendChild(opt);
+            });
+        }
+    }
+
+    async function loadFeedbackList() {
+        const search = document.getElementById('filter-search').value;
+        const facultyId = document.getElementById('filter-faculty').value;
+        const subject = document.getElementById('filter-subject').value;
+        const minRating = document.getElementById('filter-rating').value;
+
+        let query = `/api/admin/feedback?search=${encodeURIComponent(search)}`;
+        if (facultyId) query += `&faculty_id=${facultyId}`;
+        if (subject) query += `&subject=${encodeURIComponent(subject)}`;
+        if (minRating) query += `&rating_min=${minRating}`;
+
+        const res = await apiRequest(query);
+        const tbody = document.getElementById('feedback-table-body');
+        
+        if (res.success) {
+            tbody.innerHTML = '';
+            const data = res.data.feedback;
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-white-50 py-4">No matching feedback entries found.</td></tr>';
+                return;
+            }
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="fw-bold">${item.student_name}</div>
+                        <small class="text-white-50">${item.student_email}</small>
+                    </td>
+                    <td class="fw-semibold">${item.faculty_name}</td>
+                    <td><span class="badge-custom badge-subject">${item.subject}</span></td>
+                    <td>
+                        <div class="d-flex gap-1" style="font-size: 0.8rem;">
+                            <span class="badge bg-secondary" title="Teaching">${item.rating_teaching}</span>
+                            <span class="badge bg-secondary" title="Knowledge">${item.rating_knowledge}</span>
+                            <span class="badge bg-secondary" title="Communication">${item.rating_communication}</span>
+                            <span class="badge bg-secondary" title="Punctuality">${item.rating_punctuality}</span>
+                            <span class="badge bg-secondary" title="Interaction">${item.rating_interaction}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge-custom badge-avg fw-bold">${item.average_rating.toFixed(2)}</span></td>
+                    <td style="max-width: 250px;">
+                        <div class="text-truncate" style="cursor: pointer;" title="Click to view full comment" onclick="alertComment(this)">
+                            ${item.comment ? item.comment : '<em class="text-white-30">No comment left</em>'}
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-glass text-danger border-danger-subtle px-3" onclick="confirmDelete(${item.id})">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        } else {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Failed to load feedback records.</td></tr>';
+        }
+    }
+
+    function alertComment(el) {
+        const fullComment = el.getAttribute('title') === 'Click to view full comment' ? el.innerText : '';
+        if (fullComment && fullComment !== 'No comment left') {
+            showToast(`"${fullComment}"`, 'success');
+        }
+    }
+
+    async function loadAnalytics() {
+        const res = await apiRequest('/api/admin/analytics');
+        if (res.success) {
+            const data = res.data;
+            renderFacultyPerformanceChart(data.faculty_performance);
+            renderSubjectRatingsChart(data.subject_ratings);
+            renderMonthlyTrendsChart(data.monthly_trends);
+        }
+    }
+
+    // --- CHART RENDERING (Chart.js custom glowing templates) ---
+
+    function renderFacultyPerformanceChart(data) {
+        const ctx = document.getElementById('facultyChart').getContext('2d');
+        
+        // Destroy existing
+        if (activeCharts['faculty']) activeCharts['faculty'].destroy();
+
+        if (data.length === 0) {
+            return;
+        }
+
+        const labels = data.map(f => f.name);
+        const averages = data.map(f => f.average);
+
+        // Chart gradient colors
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(0, 240, 255, 0.8)');
+        gradient.addColorStop(1, 'rgba(138, 43, 226, 0.4)');
+
+        activeCharts['faculty'] = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Overall Rating (1-5 Scale)',
+                    data: averages,
+                    backgroundColor: gradient,
+                    borderColor: '#00f0ff',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 5,
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: '#a5a1c0' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#a5a1c0' }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderSubjectRatingsChart(data) {
+        const ctx = document.getElementById('subjectChart').getContext('2d');
+        
+        if (activeCharts['subject']) activeCharts['subject'].destroy();
+
+        if (data.length === 0) {
+            return;
+        }
+
+        const labels = data.map(s => s.subject);
+        const averages = data.map(s => s.average);
+
+        activeCharts['subject'] = new Chart(ctx, {
+            type: 'polarArea',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: averages,
+                    backgroundColor: [
+                        'rgba(0, 240, 255, 0.6)',
+                        'rgba(138, 43, 226, 0.6)',
+                        'rgba(255, 0, 127, 0.6)',
+                        'rgba(0, 255, 136, 0.6)',
+                        'rgba(255, 183, 0, 0.6)'
+                    ],
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#a5a1c0', boxWidth: 12 }
+                    }
+                },
+                scales: {
+                    r: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        angleLines: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderMonthlyTrendsChart(data) {
+        const ctx = document.getElementById('trendsChart').getContext('2d');
+        
+        if (activeCharts['trends']) activeCharts['trends'].destroy();
+
+        if (data.length === 0) {
+            return;
+        }
+
+        const labels = data.map(t => t.month);
+        const counts = data.map(t => t.count);
+
+        const gradient = ctx.createLinearGradient(0, 0, 0, 180);
+        gradient.addColorStop(0, 'rgba(255, 0, 127, 0.3)');
+        gradient.addColorStop(1, 'rgba(255, 0, 127, 0)');
+
+        activeCharts['trends'] = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Submissions Count',
+                    data: counts,
+                    fill: true,
+                    backgroundColor: gradient,
+                    borderColor: '#ff007f',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointBackgroundColor: '#fff',
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: '#a5a1c0', precision: 0 }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#a5a1c0' }
+                    }
+                }
+            }
+        });
+    }
+
+    // --- MODERATION LOGIC (Delete Feedback) ---
+
+    function confirmDelete(id) {
+        targetDeleteId = id;
+        deleteModalInstance.show();
+    }
+
+    async function executeDelete() {
+        if (!targetDeleteId) return;
+        
+        const btnDelete = document.getElementById('btn-confirm-delete');
+        btnDelete.disabled = true;
+        btnDelete.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Deleting...';
+
+        const res = await apiRequest(`/api/admin/feedback/delete/${targetDeleteId}`, 'DELETE');
+        
+        btnDelete.disabled = false;
+        btnDelete.innerHTML = 'Delete Permanently';
+        deleteModalInstance.hide();
+
+        if (res.success) {
+            showToast(res.message, 'success');
+            // Refresh dashboards and statistics
+            loadStats();
+            loadAnalytics();
+            loadFeedbackList();
+        } else {
+            showToast(res.message, 'error');
+        }
+        
+        targetDeleteId = null;
+    }
+
+    function exportCSV() {
+        window.location.href = '/api/admin/export';
+    }
+</script>
+{% endblock %}
